@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PromptHub AI — Curated AI Prompts &amp; Video Tutorials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --surface:#F7F7F9;
+    --surface-2:#F0F0F3;
+    --ink:#0B0B0F;
+    --ink-soft:#5B5B66;
+    --ink-faint:#9494A0;
+    --border:#E6E6EB;
+    --accent:#4F46E5;
+    --accent-ink:#ffffff;
+    --accent-soft:#EEEDFD;
+    --code-bg:#111119;
+    --code-text:#E7E7EE;
+    --code-border:#26262F;
+    --success:#16A34A;
+    --danger:#DC2626;
+    --danger-soft:#FDECEC;
+    --radius:14px;
+    --shadow-sm: 0 1px 2px rgba(11,11,15,0.05);
+    --shadow-md: 0 8px 24px rgba(11,11,15,0.08);
+    --shadow-lg: 0 20px 48px rgba(11,11,15,0.14);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk',system-ui,sans-serif;
+    letter-spacing:-0.02em;
+    margin:0;
+  }
+  code, .mono{
+    font-family:'JetBrains Mono', monospace;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  input,textarea,select{font-family:inherit;}
+  ::selection{background:var(--accent-soft);color:var(--ink);}
+
+  .container{max-width:1180px;margin:0 auto;padding:0 28px;}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:sticky;top:0;z-index:40;
+    background:rgba(255,255,255,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-inner{
+    display:flex;align-items:center;justify-content:space-between;
+    height:68px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;}
+  .brand-mark{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),#8B5CF6);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:0.85rem;
+  }
+  .nav-links{display:flex;align-items:center;gap:22px;font-size:0.92rem;font-weight:500;color:var(--ink-soft);}
+  .nav-links a{transition:color .15s ease;}
+  .nav-links a:hover{color:var(--ink);}
+  .nav-cta{
+    background:var(--ink);color:#fff;padding:9px 16px;border-radius:9px;
+    font-size:0.86rem;font-weight:600;border:none;transition:transform .15s ease, background .15s ease;
+  }
+  .nav-cta:hover{background:var(--accent);}
+  .nav-cta:active{transform:scale(0.97);}
+  .nav-ghost{
+    background:transparent;border:1px solid var(--border);color:var(--ink-soft);
+    padding:8px 15px;border-radius:9px;font-size:0.86rem;font-weight:600;
+    transition:all .15s ease;
+  }
+  .nav-ghost:hover{border-color:var(--ink);color:var(--ink);}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:76px 0 40px;text-align:center;}
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'JetBrains Mono',monospace;font-size:0.76rem;font-weight:500;
+    color:var(--accent);background:var(--accent-soft);
+    padding:6px 12px;border-radius:100px;margin-bottom:22px;
+  }
+  .hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .hero h1{font-size:3.4rem;font-weight:700;line-height:1.05;color:var(--ink);}
+  .hero p.sub{
+    margin:18px auto 0;max-width:520px;color:var(--ink-soft);
+    font-size:1.08rem;line-height:1.55;
+  }
+  .hero-stats{
+    display:flex;justify-content:center;gap:36px;margin-top:34px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .hero-stat b{display:block;font-size:1.5rem;color:var(--ink);}
+  .hero-stat span{font-size:0.76rem;color:var(--ink-faint);text-transform:uppercase;letter-spacing:0.04em;}
+
+  /* ---------- SEARCH / FILTERS ---------- */
+  .toolbar{
+    position:sticky; top:68px; z-index:30;
+    background:rgba(255,255,255,0.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+    padding:18px 0;
+  }
+  .toolbar-inner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;}
+  .search-box{
+    position:relative;flex:1 1 280px;max-width:420px;
+  }
+  .search-box input{
+    width:100%;padding:11px 14px 11px 38px;border-radius:10px;
+    border:1px solid var(--border);background:var(--surface);
+    font-size:0.92rem;color:var(--ink);outline:none;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .search-box input:focus{border-color:var(--accent);background:#fff;}
+  .search-box svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:0.45;}
+  .filter-pills{display:flex;flex-wrap:wrap;gap:8px;}
+  .pill{
+    padding:8px 14px;border-radius:100px;font-size:0.82rem;font-weight:600;
+    border:1px solid var(--border);background:#fff;color:var(--ink-soft);
+    transition:all .15s ease;white-space:nowrap;
+  }
+  .pill:hover{border-color:var(--ink);color:var(--ink);}
+  .pill.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  /* ---------- GRID / CARDS ---------- */
+  .grid-section{padding:38px 0 90px;}
+  .grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:22px;
+  }
+  @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:660px){.grid{grid-template-columns:1fr;} .hero h1{font-size:2.3rem;}}
+
+  .card{
+    border:1px solid var(--border);border-radius:var(--radius);
+    background:#fff;padding:22px;cursor:pointer;
+    display:flex;flex-direction:column;gap:14px;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#DADAE2;}
+  .card-tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .tag{
+    font-size:0.72rem;font-weight:700;padding:4px 10px;border-radius:100px;
+    text-transform:uppercase;letter-spacing:0.03em;border:1px solid transparent;
+  }
+  .card h3{font-size:1.14rem;font-weight:600;color:var(--ink);line-height:1.3;}
+  .card p.desc{font-size:0.89rem;color:var(--ink-soft);line-height:1.55;flex:1;}
+  .card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);}
+  .video-badge{
+    display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:600;
+    color:var(--accent);
+  }
+  .card-arrow{color:var(--ink-faint);font-size:1.1rem;transition:transform .15s ease;}
+  .card:hover .card-arrow{transform:translateX(3px);color:var(--ink);}
+
+  .empty-state{
+    text-align:center;padding:80px 20px;color:var(--ink-faint);
+  }
+  .empty-state h3{color:var(--ink-soft);margin-bottom:8px;font-size:1.1rem;}
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(11,11,15,0.55);
+    backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;
+    z-index:100;padding:24px;opacity:0;pointer-events:none;
+    transition:opacity .18s ease;
+  }
+  .modal-overlay.open{opacity:1;pointer-events:auto;}
+  .modal{
+    background:#fff;border-radius:18px;max-width:640px;width:100%;
+    max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);
+    transform:translateY(14px);transition:transform .18s ease;
+  }
+  .modal-overlay.open .modal{transform:translateY(0);}
+  .modal-head{padding:26px 26px 0;}
+  .modal-close{
+    float:right;background:var(--surface);border:none;width:32px;height:32px;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:var(--ink-soft);font-size:1rem;transition:background .15s ease;
+  }
+  .modal-close:hover{background:var(--surface-2);}
+  .modal-body{padding:6px 26px 28px;}
+  .modal h2{font-size:1.5rem;margin:14px 0 8px;}
+  .modal p.desc{color:var(--ink-soft);font-size:0.95rem;line-height:1.6;margin-bottom:20px;}
+
+  .code-window{
+    background:var(--code-bg);border:1px solid var(--code-border);
+    border-radius:12px;overflow:hidden;margin-bottom:22px;
+  }
+  .code-window-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;border-bottom:1px solid var(--code-border);
+  }
+  .code-dots{display:flex;gap:6px;}
+  .code-dots span{width:9px;height:9px;border-radius:50%;}
+  .code-dots span:nth-child(1){background:#FF5F57;}
+  .code-dots span:nth-child(2){background:#FEBC2E;}
+  .code-dots span:nth-child(3){background:#28C840;}
+  .copy-btn{
+    font-family:'JetBrains Mono',monospace;font-size:0.76rem;font-weight:600;
+    color:var(--code-text);background:#1D1D28;border:1px solid #33333F;
+    padding:6px 11px;border-radius:7px;transition:all .15s ease;
+  }
+  .copy-btn:hover{background:#26262F;border-color:#454554;}
+  .copy-btn.copied{color:#4ADE80;border-color:#245C3B;background:#0F2318;}
+  .code-window pre{
+    margin:0;padding:18px 16px;color:var(--code-text);font-family:'JetBrains Mono',monospace;
+    font-size:0.84rem;line-height:1.65;white-space:pre-wrap;word-break:break-word;
+  }
+
+  .video-wrap{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--surface);}
+  .video-wrap .ratio{position:relative;width:100%;padding-top:56.25%;}
+  .video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;}
+  .video-fallback{
+    padding:26px;text-align:center;color:var(--ink-soft);font-size:0.88rem;
+  }
+  .video-label{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-faint);margin-bottom:10px;}
+
+  /* ---------- ADMIN ---------- */
+  .admin-gate{
+    max-width:400px;margin:100px auto;padding:40px 34px;
+    border:1px solid var(--border);border-radius:16px;text-align:center;
+  }
+  .admin-gate h2{margin-bottom:6px;}
+  .admin-gate p{color:var(--ink-soft);font-size:0.9rem;margin-bottom:24px;}
+  .field{text-align:left;margin-bottom:16px;}
+  .field label{display:block;font-size:0.82rem;font-weight:600;color:var(--ink-soft);margin-bottom:6px;}
+  .field input, .field textarea, .field select{
+    width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:9px;
+    font-size:0.92rem;color:var(--ink);outline:none;background:#fff;
+    transition:border-color .15s ease;
+  }
+  .field input:focus, .field textarea:focus{border-color:var(--accent);}
+  .field textarea{resize:vertical;min-height:100px;font-family:'JetBrains Mono',monospace;font-size:0.85rem;line-height:1.5;}
+  .btn-primary{
+    width:100%;background:var(--ink);color:#fff;border:none;padding:12px;
+    border-radius:9px;font-weight:600;font-size:0.92rem;transition:background .15s ease;
+  }
+  .btn-primary:hover{background:var(--accent);}
+  .error-text{color:var(--danger);font-size:0.82rem;margin-top:-8px;margin-bottom:14px;text-align:left;}
+
+  .admin-wrap{padding:44px 0 90px;}
+  .admin-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px;flex-wrap:wrap;gap:14px;}
+  .admin-stats{display:flex;gap:26px;}
+  .admin-stat{font-family:'JetBrains Mono',monospace;}
+  .admin-stat b{font-size:1.4rem;display:block;}
+  .admin-stat span{font-size:0.74rem;color:var(--ink-faint);text-transform:uppercase;}
+
+  .panel{border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:30px;background:#fff;}
+  .panel h3{font-size:1.05rem;margin-bottom:20px;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .form-grid .full{grid-column:1/-1;}
+  @media (max-width:700px){.form-grid{grid-template-columns:1fr;}}
+
+  .tag-picker{display:flex;flex-wrap:wrap;gap:8px;}
+  .tag-choice{
+    padding:7px 13px;border-radius:100px;border:1px solid var(--border);
+    font-size:0.8rem;font-weight:600;color:var(--ink-soft);background:#fff;
+    transition:all .15s ease;
+  }
+  .tag-choice.selected{color:#fff;border-color:transparent;}
+
+  .form-actions{display:flex;gap:10px;margin-top:6px;}
+  .btn-secondary{
+    background:#fff;border:1px solid var(--border);color:var(--ink-soft);
+    padding:11px 18px;border-radius:9px;font-weight:600;font-size:0.88rem;
+  }
+  .btn-secondary:hover{border-color:var(--ink);color:var(--ink);}
+  .btn-submit{
+    background:var(--ink);color:#fff;border:none;padding:11px 22px;border-radius:9px;
+    font-weight:600;font-size:0.88rem;transition:background .15s ease;
+  }
+  .btn-submit:hover{background:var(--accent);}
+
+  table{width:100%;border-collapse:collapse;font-size:0.87rem;}
+  thead th{
+    text-align:left;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em;
+    color:var(--ink-faint);padding:10px 12px;border-bottom:1px solid var(--border);
+  }
+  tbody td{padding:14px 12px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--ink);}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--surface);}
+  .row-title{font-weight:600;}
+  .row-desc{color:var(--ink-faint);font-size:0.82rem;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .row-tags{display:flex;gap:5px;flex-wrap:wrap;}
+  .row-actions{display:flex;gap:8px;}
+  .icon-btn{
+    border:1px solid var(--border);background:#fff;border-radius:7px;padding:6px 10px;
+    font-size:0.78rem;font-weight:600;color:var(--ink-soft);transition:all .15s ease;
+  }
+  .icon-btn:hover{border-color:var(--ink);color:var(--ink);}
+  .icon-btn.danger:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft);}
+  .table-empty{text-align:center;padding:40px;color:var(--ink-faint);}
+
+  .toast{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;
+    font-size:0.86rem;font-weight:500;opacity:0;pointer-events:none;
+    transition:all .22s ease;z-index:200;display:flex;align-items:center;gap:8px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .footer{border-top:1px solid var(--border);padding:26px 0;text-align:center;color:var(--ink-faint);font-size:0.82rem;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="#/" class="brand">
+      <span class="brand-mark">$_</span>
+      PromptHub AI
+    </a>
+    <div class="nav-links">
+      <a href="#/" id="navHome">Directory</a>
+      <a href="#/admin" class="nav-ghost" id="navAdmin">Admin</a>
+    </div>
+  </div>
+</nav>
+
+<div id="app"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATA LAYER
+   ============================================================ */
+const TAG_META = {
+  'ChatGPT':  { bg:'#10A37F1A', text:'#0E8F6F', border:'#10A37F' },
+  'Claude':   { bg:'#CC785C1F', text:'#B85F41', border:'#CC785C' },
+  'Midjourney':{ bg:'#7C3AED1A', text:'#6D28D9', border:'#7C3AED' },
+  'Video Gen':{ bg:'#E11D481A', text:'#BE123C', border:'#E11D48' },
+  'Image':    { bg:'#0EA5E91A', text:'#0284C7', border:'#0EA5E9' },
+  'Text':     { bg:'#64748B1A', text:'#475569', border:'#64748B' },
+};
+const ALL_TAGS = Object.keys(TAG_META);
+const ADMIN_PASSWORD = 'admin123'; // placeholder only — replace with real auth before shipping to production
+
+const SEED_PROMPTS = [
+  {
+    id: 'p1',
+    title: 'Viral Reel Hook Generator',
+    description: 'Generates ten scroll-stopping opening lines for short-form video, tuned for Indian D2C audiences.',
+    tags: ['ChatGPT', 'Video Gen'],
+    body: `You are a short-form video strategist for Indian D2C brands.
+
+Given a product name and target audience, write 10 hooks (first 3 seconds of a Reel/Short) that:
+- Open with a pattern interrupt or bold claim
+- Are under 12 words each
+- Avoid generic phrases like "You won't believe..."
+- Include one hook written in Hinglish
+
+Product: {{product_name}}
+Audience: {{target_audience}}
+
+Return the hooks as a numbered list only, no extra commentary.`,
+    videoUrl: 'https://www.youtube.com/watch?v=ScMzIvxBSi4'
+  },
+  {
+    id: 'p2',
+    title: 'Cinematic Portrait — Midjourney',
+    description: 'Produces moody, editorial-grade portraits with controlled lighting and lens characteristics.',
+    tags: ['Midjourney', 'Image'],
+    body: `editorial portrait of {{subject}}, dramatic rim lighting, shot on 85mm f1.4, shallow depth of field, muted color grade, film grain, cinematic composition, dark studio background --ar 4:5 --style raw --v 6`,
+    videoUrl: ''
+  },
+  {
+    id: 'p3',
+    title: 'Codebase Refactor Reviewer',
+    description: 'Claude walks through a file and proposes minimal, safe refactors with reasoning for each change.',
+    tags: ['Claude', 'Text'],
+    body: `You are a senior engineer reviewing a pull request.
+
+Read the code below and suggest refactors that:
+1. Reduce duplication without changing behaviour
+2. Improve naming for clarity
+3. Flag anything that looks like a latent bug
+
+For each suggestion, show a short before/after snippet and one sentence of reasoning. Do not rewrite the whole file — only the lines that change.
+
+CODE:
+{{paste_code_here}}`,
+    videoUrl: ''
+  },
+  {
+    id: 'p4',
+    title: 'Faceless YouTube Script Writer',
+    description: 'Turns a topic into a fully structured 6–8 minute faceless YouTube script with retention hooks.',
+    tags: ['ChatGPT', 'Video Gen'],
+    body: `Write a 6-8 minute faceless YouTube script on: {{topic}}
+
+Structure:
+- Hook (0:00-0:15): a surprising claim or question
+- Setup (0:15-1:00): why this matters right now
+- 3 main sections, each ending on a mini-cliffhanger
+- Recap + call to action
+
+Tone: conversational, confident, no filler words. Mark suggested b-roll in [brackets].`,
+    videoUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ'
+  },
+  {
+    id: 'p5',
+    title: 'Product Photography Pack',
+    description: 'A reusable prompt pack for clean, studio-style e-commerce product shots at scale.',
+    tags: ['Midjourney', 'Image'],
+    body: `studio product photography of {{product}}, soft box lighting from top left, pure white seamless background, subtle reflection, high detail, commercial catalog style, centered composition --ar 1:1 --v 6`,
+    videoUrl: 'https://www.youtube.com/watch?v=1La4QzGeaaQ'
+  },
+  {
+    id: 'p6',
+    title: 'Cold Email Personalizer',
+    description: 'Builds a short, specific cold email opener from a prospect\u2019s public profile notes.',
+    tags: ['ChatGPT', 'Text'],
+    body: `You write cold email openers that reference one specific, verifiable detail about the recipient — never generic flattery.
+
+Given these notes about the prospect: {{notes}}
+
+Write 3 opener variations, each 1-2 sentences, that lead naturally into a pitch for {{our_product}}. No em dashes, no "I hope this finds you well."`,
+    videoUrl: ''
+  }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+function loadPrompts(){
+  try{
+    const raw = localStorage.getItem('prompthub_prompts');
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return SEED_PROMPTS;
+}
+function savePrompts(){
+  localStorage.setItem('prompthub_prompts', JSON.stringify(state.prompts));
+}
+
+const state = {
+  prompts: loadPrompts(),
+  search: '',
+  activeTag: 'All',
+  modalId: null,
+  adminAuthed: sessionStorage.getItem('prompthub_admin') === 'yes',
+  editingId: null,
+};
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function esc(str){
+  const d = document.createElement('div');
+  d.textContent = str == null ? '' : str;
+  return d.innerHTML;
+}
+
+function tagPillHTML(tag){
+  const m = TAG_META[tag] || { bg:'#F0F0F3', text:'#5B5B66', border:'#E6E6EB' };
+  return `<span class="tag" style="background:${m.bg};color:${m.text};border-color:${m.border}55">${esc(tag)}</span>`;
+}
+
+function getEmbedUrl(url){
+  if(!url) return null;
+  url = url.trim();
+  // YouTube watch / share links
+  let m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{6,})/);
+  if(m) return { type:'youtube', src:`https://www.youtube.com/embed/${m[1]}` };
+  if(url.match(/youtube\.com\/embed\//)) return { type:'youtube', src:url };
+  // Instagram reels / posts
+  m = url.match(/instagram\.com\/(reel|p|tv)\/([a-zA-Z0-9_-]+)/);
+  if(m) return { type:'instagram', src:`https://www.instagram.com/${m[1]}/${m[2]}/embed` };
+  return { type:'unknown', src:url };
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+function getRoute(){
+  return location.hash === '#/admin' ? 'admin' : 'public';
+}
+
+/* ============================================================
+   RENDER: PUBLIC VIEW
+   ============================================================ */
+function filteredPrompts(){
+  const q = state.search.trim().toLowerCase();
+  return state.prompts.filter(p=>{
+    const matchesTag = state.activeTag === 'All' || p.tags.includes(state.activeTag);
+    const matchesSearch = !q ||
+      p.title.toLowerCase().includes(q) ||
+      p.description.toLowerCase().includes(q) ||
+      p.tags.some(t=>t.toLowerCase().includes(q));
+    return matchesTag && matchesSearch;
+  });
+}
+
+function renderPublic(){
+  const list = filteredPrompts();
+  const filterPillsHTML = ['All', ...ALL_TAGS].map(tag=>{
+    const active = state.activeTag === tag ? 'active' : '';
+    return `<button class="pill ${active}" data-filter-tag="${esc(tag)}">${esc(tag)}</button>`;
+  }).join('');
+
+  const cardsHTML = list.length ? list.map(p=>{
+    const hasVideo = !!p.videoUrl;
+    return `
+      <div class="card" data-open="${p.id}">
+        <div class="card-tags">${p.tags.map(tagPillHTML).join('')}</div>
+        <h3>${esc(p.title)}</h3>
+        <p class="desc">${esc(p.description)}</p>
+        <div class="card-footer">
+          ${hasVideo
+            ? `<span class="video-badge">▶ Watch tutorial</span>`
+            : `<span class="video-badge" style="color:var(--ink-faint)">Prompt only</span>`}
+          <span class="card-arrow">→</span>
+        </div>
+      </div>`;
+  }).join('') : `
+      <div class="empty-state" style="grid-column:1/-1">
+        <h3>No prompts match your search</h3>
+        <p>Try a different keyword, or clear the filter to see everything.</p>
+      </div>`;
+
+  return `
+    <section class="hero">
+      <div class="container">
+        <span class="hero-eyebrow"><span class="dot"></span> live directory</span>
+        <h1>PromptHub AI</h1>
+        <p class="sub">Curated AI prompts and video tutorials that actually work.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>${state.prompts.length}</b><span>Prompts</span></div>
+          <div class="hero-stat"><b>${state.prompts.filter(p=>p.videoUrl).length}</b><span>Video guides</span></div>
+          <div class="hero-stat"><b>${ALL_TAGS.length}</b><span>Categories</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="container toolbar-inner">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="searchInput" type="text" placeholder="Search prompts, tags, tools…" value="${esc(state.search)}" />
+        </div>
+        <div class="filter-pills">${filterPillsHTML}</div>
+      </div>
+    </div>
+
+    <section class="grid-section">
+      <div class="container">
+        <div class="grid">${cardsHTML}</div>
+      </div>
+    </section>
+
+    <footer class="footer">Built with PromptHub AI · a living directory of prompts that work</footer>
+  `;
+}
+
+function renderModal(){
+  const p = state.prompts.find(x=>x.id === state.modalId);
+  if(!p) return `<div class="modal-overlay" id="modalOverlay"></div>`;
+
+  const embed = getEmbedUrl(p.videoUrl);
+  let videoHTML = '';
+  if(p.videoUrl){
+    if(embed && (embed.type === 'youtube' || embed.type === 'instagram')){
+      videoHTML = `
+        <div class="video-label">Tutorial video</div>
+        <div class="video-wrap">
+          <div class="ratio">
+            <iframe src="${esc(embed.src)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>`;
+    } else {
+      videoHTML = `
+        <div class="video-label">Tutorial video</div>
+        <div class="video-wrap"><div class="video-fallback">
+          Couldn't embed this link directly. <a href="${esc(p.videoUrl)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">Open video ↗</a>
+        </div></div>`;
+    }
+  }
+
+  return `
+    <div class="modal-overlay open" id="modalOverlay">
+      <div class="modal">
+        <div class="modal-head">
+          <button class="modal-close" id="modalCloseBtn">✕</button>
+          <div class="card-tags">${p.tags.map(tagPillHTML).join('')}</div>
+          <h2>${esc(p.title)}</h2>
+          <p class="desc">${esc(p.description)}</p>
+        </div>
+        <div class="modal-body">
+          <div class="code-window">
+            <div class="code-window-head">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <button class="copy-btn" id="copyBtn">$ copy</button>
+            </div>
+            <pre id="promptBody">${esc(p.body)}</pre>
+          </div>
+          ${videoHTML}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   RENDER: ADMIN VIEW
+   ============================================================ */
+function emptyForm(){
+  return { id:null, title:'', description:'', tags:[], body:'', videoUrl:'' };
+}
+let formState = emptyForm();
+let formError = '';
+
+function renderAdminGate(){
+  return `
+    <div class="admin-gate">
+      <h2>Admin access</h2>
+      <p>This area manages the live prompt directory. Enter the admin password to continue.</p>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Password</label>
+        <input type="password" id="adminPasswordInput" placeholder="••••••••" />
+      </div>
+      ${formError ? `<div class="error-text">${esc(formError)}</div>` : ''}
+      <button class="btn-primary" id="adminLoginBtn">Unlock admin panel</button>
+      <p style="margin-top:16px;font-size:0.76rem;color:var(--ink-faint)">Placeholder gate for demo purposes — swap in real authentication before deploying.</p>
+    </div>`;
+}
+
+function renderAdminDashboard(){
+  const editing = !!formState.id;
+  const tagPickerHTML = ALL_TAGS.map(tag=>{
+    const sel = formState.tags.includes(tag);
+    const m = TAG_META[tag];
+    const style = sel ? `background:${m.border};` : '';
+    return `<button type="button" class="tag-choice ${sel?'selected':''}" style="${style}" data-tag-choice="${esc(tag)}">${esc(tag)}</button>`;
+  }).join('');
+
+  const rowsHTML = state.prompts.length ? state.prompts.map(p=>`
+    <tr>
+      <td>
+        <div class="row-title">${esc(p.title)}</div>
+        <div class="row-desc">${esc(p.description)}</div>
+      </td>
+      <td><div class="row-tags">${p.tags.map(tagPillHTML).join('')}</div></td>
+      <td>${p.videoUrl ? '✅' : '—'}</td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn" data-edit="${p.id}">Edit</button>
+          <button class="icon-btn danger" data-delete="${p.id}">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="4" class="table-empty">No prompts yet. Add your first one above.</td></tr>`;
+
+  return `
+    <div class="admin-wrap">
+      <div class="container">
+        <div class="admin-top">
+          <div>
+            <h2 style="font-size:1.6rem;">Admin dashboard</h2>
+            <p style="color:var(--ink-soft);font-size:0.9rem;margin-top:4px;">Manage everything visitors see on the public directory.</p>
+          </div>
+          <div class="admin-stats">
+            <div class="admin-stat"><b>${state.prompts.length}</b><span>Live prompts</span></div>
+            <div class="admin-stat"><b>${state.prompts.filter(p=>p.videoUrl).length}</b><span>With video</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>${editing ? 'Edit prompt' : 'Add a new prompt'}</h3>
+          <form id="promptForm">
+            <div class="form-grid">
+              <div class="field full">
+                <label>Prompt title</label>
+                <input type="text" id="fTitle" placeholder="e.g. Viral Reel Hook Generator" value="${esc(formState.title)}" />
+              </div>
+              <div class="field full">
+                <label>Short description</label>
+                <input type="text" id="fDescription" placeholder="One sentence on what this prompt does" value="${esc(formState.description)}" />
+              </div>
+              <div class="field full">
+                <label>Category tags</label>
+                <div class="tag-picker">${tagPickerHTML}</div>
+              </div>
+              <div class="field full">
+                <label>Full prompt body</label>
+                <textarea id="fBody" placeholder="Paste the complete prompt text here…">${esc(formState.body)}</textarea>
+              </div>
+              <div class="field full">
+                <label>Video URL / reel link (optional)</label>
+                <input type="text" id="fVideoUrl" placeholder="https://youtube.com/watch?v=… or instagram.com/reel/…" value="${esc(formState.videoUrl)}" />
+              </div>
+            </div>
+            ${formError ? `<div class="error-text">${esc(formError)}</div>` : ''}
+            <div class="form-actions">
+              <button type="submit" class="btn-submit">${editing ? 'Save changes' : 'Add prompt'}</button>
+              ${editing ? `<button type="button" class="btn-secondary" id="cancelEditBtn">Cancel</button>` : ''}
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>All prompts</h3>
+          <table>
+            <thead><tr><th>Prompt</th><th>Tags</th><th>Video</th><th>Actions</th></tr></thead>
+            <tbody>${rowsHTML}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   MAIN RENDER + EVENTS
+   ============================================================ */
+function render(){
+  const route = getRoute();
+  document.getElementById('navAdmin').textContent = route === 'admin' ? 'Directory' : 'Admin';
+  document.getElementById('navAdmin').setAttribute('href', route === 'admin' ? '#/' : '#/admin');
+
+  const app = document.getElementById('app');
+  if(route === 'public'){
+    app.innerHTML = renderPublic() + (state.modalId ? renderModal() : '');
+  } else {
+    app.innerHTML = state.adminAuthed ? renderAdminDashboard() : renderAdminGate();
+  }
+  attachEvents(route);
+}
+
+function attachEvents(route){
+  if(route === 'public'){
+    const searchInput = document.getElementById('searchInput');
+    if(searchInput){
+      searchInput.addEventListener('input', e=>{
+        state.search = e.target.value;
+        const list = filteredPrompts();
+        document.querySelector('.grid').outerHTML = `<div class="grid">${
+          list.length ? list.map(p=>`
+            <div class="card" data-open="${p.id}">
+              <div class="card-tags">${p.tags.map(tagPillHTML).join('')}</div>
+              <h3>${esc(p.title)}</h3>
+              <p class="desc">${esc(p.description)}</p>
+              <div class="card-footer">
+                ${p.videoUrl ? `<span class="video-badge">▶ Watch tutorial</span>` : `<span class="video-badge" style="color:var(--ink-faint)">Prompt only</span>`}
+                <span class="card-arrow">→</span>
+              </div>
+            </div>`).join('')
+          : `<div class="empty-state" style="grid-column:1/-1"><h3>No prompts match your search</h3><p>Try a different keyword, or clear the filter to see everything.</p></div>`
+        }</div>`;
+        attachCardEvents();
+        searchInput.focus();
+        searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+      });
+    }
+    document.querySelectorAll('[data-filter-tag]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        state.activeTag = btn.getAttribute('data-filter-tag');
+        render();
+      });
+    });
+    attachCardEvents();
+
+    const overlay = document.getElementById('modalOverlay');
+    if(overlay){
+      overlay.addEventListener('click', e=>{ if(e.target === overlay){ state.modalId=null; render(); }});
+      const closeBtn = document.getElementById('modalCloseBtn');
+      if(closeBtn) closeBtn.addEventListener('click', ()=>{ state.modalId=null; render(); });
+      const copyBtn = document.getElementById('copyBtn');
+      if(copyBtn){
+        copyBtn.addEventListener('click', ()=>{
+          const text = document.getElementById('promptBody').textContent;
+          navigator.clipboard.writeText(text).then(()=>{
+            copyBtn.textContent = '✓ copied';
+            copyBtn.classList.add('copied');
+            setTimeout(()=>{ copyBtn.textContent='$ copy'; copyBtn.classList.remove('copied'); }, 1600);
+          });
+        });
+      }
+    }
+  }
+
+  if(route === 'admin'){
+    if(!state.adminAuthed){
+      const loginBtn = document.getElementById('adminLoginBtn');
+      const pwInput = document.getElementById('adminPasswordInput');
+      const tryLogin = ()=>{
+        if(pwInput.value === ADMIN_PASSWORD){
+          state.adminAuthed = true;
+          sessionStorage.setItem('prompthub_admin','yes');
+          formError = '';
+          render();
+        } else {
+          formError = 'Incorrect password. Try again.';
+          render();
+        }
+      };
+      loginBtn.addEventListener('click', tryLogin);
+      pwInput.addEventListener('keydown', e=>{ if(e.key==='Enter') tryLogin(); });
+      pwInput.focus();
+    } else {
+      document.querySelectorAll('[data-tag-choice]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const tag = btn.getAttribute('data-tag-choice');
+          formState.title = document.getElementById('fTitle').value;
+          formState.description = document.getElementById('fDescription').value;
+          formState.body = document.getElementById('fBody').value;
+          formState.videoUrl = document.getElementById('fVideoUrl').value;
+          if(formState.tags.includes(tag)) formState.tags = formState.tags.filter(t=>t!==tag);
+          else formState.tags.push(tag);
+          render();
+        });
+      });
+
+      const form = document.getElementById('promptForm');
+      form.addEventListener('submit', e=>{
+        e.preventDefault();
+        const title = document.getElementById('fTitle').value.trim();
+        const description = document.getElementById('fDescription').value.trim();
+        const body = document.getElementById('fBody').value.trim();
+        const videoUrl = document.getElementById('fVideoUrl').value.trim();
+
+        if(!title || !description || !body || formState.tags.length === 0){
+          formError = 'Please fill in the title, description, prompt body, and pick at least one tag.';
+          formState.title = title; formState.description = description; formState.body = body; formState.videoUrl = videoUrl;
+          render();
+          return;
+        }
+        formError = '';
+
+        if(formState.id){
+          const idx = state.prompts.findIndex(p=>p.id === formState.id);
+          state.prompts[idx] = { id:formState.id, title, description, tags:[...formState.tags], body, videoUrl };
+          showToast('Prompt updated');
+        } else {
+          state.prompts.unshift({ id:'p'+Date.now(), title, description, tags:[...formState.tags], body, videoUrl });
+          showToast('Prompt added to the live directory');
+        }
+        savePrompts();
+        formState = emptyForm();
+        render();
+      });
+
+      const cancelBtn = document.getElementById('cancelEditBtn');
+      if(cancelBtn) cancelBtn.addEventListener('click', ()=>{ formState = emptyForm(); formError=''; render(); });
+
+      document.querySelectorAll('[data-edit]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const p = state.prompts.find(x=>x.id === btn.getAttribute('data-edit'));
+          formState = { id:p.id, title:p.title, description:p.description, tags:[...p.tags], body:p.body, videoUrl:p.videoUrl };
+          formError = '';
+          render();
+          window.scrollTo({top:0, behavior:'smooth'});
+        });
+      });
+      document.querySelectorAll('[data-delete]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.getAttribute('data-delete');
+          if(confirm('Delete this prompt? This cannot be undone.')){
+            state.prompts = state.prompts.filter(p=>p.id!==id);
+            savePrompts();
+            showToast('Prompt deleted');
+            render();
+          }
+        });
+      });
+    }
+  }
+}
+
+function attachCardEvents(){
+  document.querySelectorAll('[data-open]').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      state.modalId = card.getAttribute('data-open');
+      render();
+    });
+  });
+}
+
+window.addEventListener('hashchange', render);
+if(!location.hash) location.hash = '#/';
+render();
+</script>
+</body>
+</html>
